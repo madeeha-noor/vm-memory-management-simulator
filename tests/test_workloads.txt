@@ -1,0 +1,31 @@
+# Scenario definitions for vm_sim.   One scenario per line, '#' = comment.
+#
+# name overcommit_pct vms guest_frames vpages accesses hot_pages active_vms
+#      write_pct zero_pct shared_pct warm_pct free_pct spike_pct spike_pages seed
+#
+# overcommit_pct : total guest RAM as % of host RAM (200 = guests own 2x host RAM)
+# vpages         : guest virtual pages per VM (> guest_frames forces guest paging)
+# active_vms     : first N VMs are busy, the rest idle (idle VMs free pages after warm-up)
+# zero_pct       : % of writes that produce all-zero pages
+# shared_pct     : % of writes drawn from a 32-value pool (identical across VMs)
+# warm_pct       : % of guest RAM written during warm-up
+# free_pct       : % of warm pages that IDLE VMs release afterwards (host frames stay backed)
+# spike_pct      : when (as % of the trace) the last VM suddenly sweeps spike_pages pages (0 = off)
+
+# 150% overcommit: two busy VMs, two idle VMs holding stale (freed) pages.
+overcommit_150   150 4 128 144 40000 64 2 30 10 10 80 75  0   0 1
+
+# Edge case: 200% overcommitment, same shape. Heavy host eviction in baseline.
+overcommit_200   200 4 128 144 40000 64 2 30 10 10 80 75  0   0 2
+
+# Edge case: zero-filled and identical pages everywhere (60% zero, 30% shared pool).
+# All four VMs busy; content-based page sharing should shine.
+zero_identical   200 4 128 144 40000 64 4 25 60 30 60  0  0   0 3
+
+# Edge case: sudden memory spike. Idle VM 3 (heavily ballooned) wakes up at 50% of the trace
+# and sweeps 140 pages three times. Tests how fast the balloon can deflate.
+memory_spike     150 4 128 160 40000 48 2 30 10 10 80 75 50 140 4
+
+# Edge case: every VM busy at 200% overcommit: no idle memory to reclaim, so every
+# mechanism is stressed and ballooning can hurt busy VMs.
+all_active_200   200 4 128 144 40000 80 4 30 10 10 70  0  0   0 5
