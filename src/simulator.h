@@ -13,9 +13,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-/* ------------------------------------------------------------------ */
 /* Compile-time limits                                                 */
-/* ------------------------------------------------------------------ */
 #define PAGE_BYTES       64                   /* simulated page size (bytes)        */
 #define MAX_VMS          8                    /* max guest VMs                      */
 #define MAX_GPFN         512                  /* max guest "physical" frames per VM */
@@ -24,9 +22,7 @@
 #define DEDUP_TABLE_SIZE 8192                 /* power of 2, >= 2 * MAX_HOST_FRAMES */
 #define NIL              (-1)                 /* "no index" marker                  */
 
-/* ------------------------------------------------------------------ */
 /* Tunables (policy knobs; students can experiment with these)         */
-/* ------------------------------------------------------------------ */
 #define TICK_LEN            250   /* accesses between VMM periodic activity        */
 #define DEDUP_EVERY_TICKS   2     /* run page-sharing scan every N ticks           */
 #define BALLOON_MAX_PCT     70    /* a balloon may hold at most this % of guest RAM */
@@ -40,9 +36,7 @@
 typedef struct HostVMM  HostVMM;
 typedef struct GuestVM  GuestVM;
 
-/* ------------------------------------------------------------------ */
 /* Basic data types                                                    */
-/* ------------------------------------------------------------------ */
 
 /* Page: the actual bytes of one simulated page. Hashing, comparing, copying
  * and swapping all operate on these real bytes. */
@@ -104,9 +98,7 @@ typedef struct {
     uint64_t data_errors;     /* integrity violations (must stay 0)             */
 } Stats;
 
-/* ------------------------------------------------------------------ */
 /* Host / VMM structures                                               */
-/* ------------------------------------------------------------------ */
 
 /* VmmOp: kind of access the guest performs on a guest-physical page. */
 typedef enum { VMM_READ = 0, VMM_WRITE = 1 } VmmOp;
@@ -179,9 +171,7 @@ struct HostVMM {
     int        log_budget[LOG_CATS];         /* max lines per category         */
 };
 
-/* ------------------------------------------------------------------ */
 /* Guest structures                                                    */
-/* ------------------------------------------------------------------ */
 
 /* GuestPTE: guest page-table entry for one guest virtual page.
  *  present  - resident in guest RAM?
@@ -226,9 +216,7 @@ struct GuestVM {
     Stats     *st;                       /* shared statistics                 */
 };
 
-/* ------------------------------------------------------------------ */
 /* guest_vm.c API                                                      */
-/* ------------------------------------------------------------------ */
 void     fill_page(Page *p, uint32_t tag);
 GuestVM *guest_create(int id, int num_gpfn, int num_vpages, HostVMM *vmm, Stats *st);
 void     guest_destroy(GuestVM *g);
@@ -238,9 +226,7 @@ int      guest_balloon_deflate(GuestVM *g, int n);
 void     guest_balloon_set_target(GuestVM *g, int target);
 void     guest_end_interval(GuestVM *g, int interval_len);
 
-/* ------------------------------------------------------------------ */
 /* host_vmm.c API                                                      */
-/* ------------------------------------------------------------------ */
 const char *mode_name(SimMode m);
 ModeFlags   mode_flags(SimMode m);
 uint64_t    hash_page(const Page *p);
